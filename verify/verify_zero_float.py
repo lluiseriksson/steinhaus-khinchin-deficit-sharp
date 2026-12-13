@@ -4,17 +4,18 @@ Re-proves every computational ingredient of the paper (numbers refer to paper/ma
 
   (Z1) Rayleigh sums sigma_m = sum_k j_{0,k}^{-2m} as exact rationals from the power series
        of J0; sigma_1..sigma_4 and the ratio bound sigma_{m+1} <= sigma_m * 25/144     (Sec. 3)
-  (Z2) exact constants of the small-x lemma                                           (Lemma 6.1)
-  (Z3) J0 > 0 on [0, 12/5] (so j_{0,1}^2 > 144/25) and |J0(u)| <= 81/200 for u >= 12/5  (Lemma 3.2)
-  (Z4) small-x lemma: margin m(1/10, p) > 0 on 16 p-intervals covering [2, 4]       (Lemma 6.1)
+  (Z2) exact constants of the small-x lemma                                           (Lemma 5.2)
+  (Z3) J0 > 0 on [0, 12/5] (so j_{0,1}^2 > 144/25) and |J0(u)| <= 81/200 for u >= 12/5  (Lemma 3.1)
+  (Z4) small-x lemma: margin m(1/10, p) > 0 on 16 p-intervals covering [2, 4]       (Lemma 5.2)
   (Z5) threshold: D < 0 on [2, 12/5], D' > 0 on [12/5, 5/2], D > 0 on [5/2, 4],
-       and B - G < 0 at P_LO, > 0 at P_HI (so p* in [P_LO, P_HI], unique)            (Thm 1.1 (c))
-  (Z6) Lemma A: every box of certs/lemmaA.json re-verified; boxes tile the region      (Lemma 6.2)
-  (Z7) Lemma C: every box of certs/lemmaBC.json re-verified; boxes tile [1/2,1]x[2,13/4] (Lemma 7.3)
-  (Z8) Lemma B: every box re-verified (incl. the s >= S_MAX tail); tiling              (Lemma 7.2)
+       and B - G < 0 at P_LO, > 0 at P_HI (so p* in [P_LO, P_HI], unique)            (Thm 1.2 (c))
+  (Z6) Lemma A: every box of certs/lemmaA.json re-verified; boxes tile the region      (Theorem 5.1)
+  (Z7) Lemma C: every box of certs/lemmaBC.json re-verified; boxes tile [1/2,1]x[2,13/4] (Lemma 6.2)
+  (Z8) Lemma B: every box re-verified (incl. the s >= S_MAX tail); tiling              (Lemma 6.1)
   (Z9) kappa schedule: kappa >= 1, tiles [2, 13/4]
   (Z10) exact algebra: Steinhaus fourth moment E|S|^4 = 2 (sum a^2)^2 - sum a^4 (exact, via
        fourth roots of unity), two-term even moments, B(4) = G(4) = 1, JTT constant at p = 4
+  (Z11) Corollary 1.3: certified c*_p/c_{p,2} at p* and on a p-grid; psi(3) < 1 (monotone on [p*,4])
   AST audit: no float literal, no float() call, no math/numpy/mpmath import in the rigorous
   modules -> prints "AST (0, 0, 0)".
 
@@ -266,6 +267,45 @@ def Z78(pool, sample):
           % (len(todo), len(recB), dec(mx, 6)), all(r[0] for r in res) and mx < 1)
 
 
+# ------------------------------------------------------------------ (Z11) Corollary 1.3 (cor:p2) ratios
+
+def _ratio_B(P):
+    """c*_p / c_{p,2} = B / c_{p,2} with B = (m-1) Btil, c_{p,2} = m^2 (m-1)^2 / 8, m = p/2."""
+    import physical as Ph
+    M = P / 2
+    return 8 * Ph.Btil(M) / (M * M * (M - 1))
+
+
+def _ratio_G(P):
+    """G / c_{p,2} = 2 Gamma(1+m) / (m (m-1)),  G = (m-1) m Gamma(1+m) / 4."""
+    M = P / 2
+    return 2 * (1 + M).gamma() / (M * (M - 1))
+
+
+def Z11():
+    """Corollary 1.3 (cor:p2): certified enclosures of c*_p / c_{p,2} at p* and on an explicit grid."""
+    lo, hi = Fr(2446792113, 10 ** 9), Fr(2446792114, 10 ** 9)
+    Pb = E.A(lo).union(E.A(hi))
+    rG, rB = _ratio_G(Pb), _ratio_B(Pb)
+    a, b = Fr(81675, 10000), Fr(81676, 10000)
+    check("Z11 Cor 1.3: c*_p/c_p2 at p* in [%s, %s]: G-form [%s, %s], B-form [%s, %s] (p* bracket ball)"
+          % (dec(a, 4), dec(b, 4), dec(E.frac_lower(rG), 7), dec(E.frac_upper(rG), 7),
+             dec(E.frac_lower(rB), 7), dec(E.frac_upper(rB), 7)),
+          E.A(a) < rG and rG < E.A(b) and E.A(a) < rB and rB < E.A(b))
+    # explicit grid: c* = B below p*, c* = G above p* (Theorem 1.2(c))
+    grid = [(Fr(21, 10), "B"), (Fr(11, 5), "B"), (Fr(23, 10), "B"), (Fr(12, 5), "B"),
+            (Fr(5, 2), "G"), (Fr(3), "G"), (Fr(7, 2), "G"), (Fr(4), "G")]
+    encl = [(p, _ratio_B(E.A(p)) if w == "B" else _ratio_G(E.A(p))) for (p, w) in grid]
+    sep = all(encl[i][1] > encl[i + 1][1] for i in range(len(encl) - 1))
+    check("Z11 Cor 1.3 grid values c*_p/c_p2: %s; strictly decreasing along the grid, = 2 at p = 4"
+          % ", ".join("p=%s: %s" % (p, dec(E.frac_lower(r), 4)) for (p, r) in encl),
+          sep and encl[-1][1].contains(2) and encl[-1][1].rad() == 0)
+    # monotonicity on [p*, 4]: d/dm log(2 Gamma(1+m)/(m(m-1))) = psi(1+m) - 1/m - 1/(m-1)
+    # <= psi(3) - 1/2 - 1 < 0 for 1 < m <= 2, since psi increases and psi(3) = 3/2 - gamma < 1
+    psi3 = E.A(3).digamma()
+    check("Z11 Cor 1.3: psi(3) = 3/2 - gamma < 1 (G/c_p2 decreasing on [p*, 4])", psi3 < 1)
+
+
 # ------------------------------------------------------------------ (Z10) exact algebra
 
 def gauss_mul(u, v):
@@ -373,6 +413,7 @@ def main():
         fh.write("\n")
     Z9()
     Z10()
+    Z11()
     with Pool(nproc) as pool:
         Z6(pool, sample)
         Z78(pool, sample)

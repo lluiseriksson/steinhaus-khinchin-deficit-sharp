@@ -20,10 +20,10 @@ HEADER = r'''/-
 
   Hand-written part: the logical skeleton of the proof, over Int (all real quantities of the paper
   enter only through ordered-ring manipulations, so Int with symbolic atoms suffices):
-    * caseII_combine      : Lemma B + Lemma C + kappa >= 1  ==>  deficit >= c sum a_j^4   (Sec. 7)
-    * lemmaA_term, lemmaA_sum : the per-coefficient bound summed over a list            (Sec. 6)
-    * strip_taylor        : the Taylor step from x1 = 1/2 used in the strip lemma        (Sec. 7)
-    * sign_transfer       : B - G = K_p D with K_p > 0 has the sign of D                (Sec. 5)
+    * caseII_combine      : Lemma B + Lemma C + kappa >= 1  ==>  deficit >= c sum a_j^4   (Sec. 6)
+    * lemmaA_term, lemmaA_sum : the per-coefficient bound summed over a list            (Sec. 5)
+    * strip_taylor        : the Taylor step from x1 = 1/2 used in the strip lemma        (Sec. 6)
+    * sign_transfer       : B - G = K_p D with K_p > 0 has the sign of D                (Sec. 4)
   Generated part: exact certificate data checked by kernel evaluation (`decide +kernel`).
 -/
 namespace YM282
@@ -180,7 +180,7 @@ def fact(n):
     return r
 
 
-SMALLX = r'''/-! ## Small-x lemma constants (Lemma 6.1) -/
+SMALLX = r'''/-! ## Small-x lemma constants (Lemma 5.2) -/
 
 /-- sigma_4/4 = 11/49152 and (11/49152) / (1 - 4 * 25/144) = 3/4096. -/
 theorem deltaH_const : (11 : Int) * 4096 * 144 = 3 * 49152 * (144 - 100) := by decide
@@ -212,7 +212,7 @@ def threshold_section(sc):
     th = sc["threshold"]
     segs = [(Fr(a), Fr(b), k, Fr(v)) for (k, a, b, v) in th if k in ("Dneg", "Dprime", "Dpos")]
     D = common_den([x for s in segs for x in s[:2]])
-    s = "/-! ## Threshold grid (Sec. 5): D < 0 on [2,12/5], D' > 0 on [12/5,5/2], D > 0 on [5/2,4] -/\n"
+    s = "/-! ## Threshold grid (Sec. 4): D < 0 on [2,12/5], D' > 0 on [12/5,5/2], D > 0 on [5/2,4] -/\n"
     for kind, lean in (("Dneg", "dNeg"), ("Dprime", "dPrime"), ("Dpos", "dPos")):
         rows = [s_ for s_ in segs if s_[2] == kind]
         iv = ilist(["(%d, %d)" % (int(a * D), int(b * D)) for (a, b, _, _) in rows])
@@ -241,7 +241,7 @@ def lemmaA_section():
     bx = [(b["y"][0], b["y"][1], b["p"][0], b["p"][1]) for b in js["boxes"]]
     st = [b for b, r in zip(bx, js["boxes"]) if r["kind"] == "strip"]
     D = common_den([x for b in bx for x in b])
-    s = "/-! ## Lemma A certificate (Sec. 6): %d boxes in (y, p), common denominator %d -/\n" % (len(bx), D)
+    s = "/-! ## Lemma A certificate (Sec. 5): %d boxes in (y, p), common denominator %d -/\n" % (len(bx), D)
     s += boxes_lean("boxesA", bx, D)
     s += boxes_lean("boxesStrip", st, D)
     lbs = [Fr(r["lb"]).numerator for r in js["boxes"]]
@@ -270,7 +270,7 @@ def lemmaBC_section():
         recs = js[key]
         bx = [(r["x1"][0], r["x1"][1], r["p"][0], r["p"][1]) for r in recs]
         D = common_den([x for b in bx for x in b])
-        s += "/-! ## Lemma %s certificate (Sec. 7): %d boxes in (x1, p), common denominator %d -/\n" % (name, len(bx), D)
+        s += "/-! ## Lemma %s certificate (Sec. 6): %d boxes in (x1, p), common denominator %d -/\n" % (name, len(bx), D)
         s += boxes_lean("boxes%s" % name, bx, D)
         s += ("theorem lemma%s_tiling : boxes%s.all Box.nondeg = true ∧\n"
               "    boxes%s.all (fun b => decide (%d ≤ b.1) && decide (b.2.1 ≤ %d) && decide (%d ≤ b.2.2.1) &&\n"

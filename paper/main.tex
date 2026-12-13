@@ -113,15 +113,27 @@ of \eqref{eq:jtt}.
 
 \begin{corollary}\label{cor:p2}
 $c^\ast_p/(p-2)\to\log2-\gamma=0.11593\ldots$ as $p\downarrow2$ ($\gamma$ is Euler's constant),
-whereas $G(p)/(p-2)\to\frac18$ and $c_{p,2}=O((p-2)^2)$. The ratio $c^\ast_p/c_{p,2}$ decreases
-from $+\infty$ to $2$ on $(2,4]$; at $p^\ast$ it equals $8.17\ldots$.
+whereas $G(p)/(p-2)\to\frac18$ and $c_{p,2}=O((p-2)^2)$. Consequently
+$c^\ast_p/c_{p,2}\to+\infty$ as $p\downarrow2$, and $c^\ast_4/c_{4,2}=2$. On $[p^\ast,4]$ the ratio
+$c^\ast_p/c_{p,2}$ is strictly decreasing; at $p^\ast$ it lies in the certified interval
+$[8.1675,8.1676]$. Certified values at the grid points $p=2.1,2.2,2.3,2.4$ (where $c^\ast_p=B(p)$)
+and $p=2.5,3,3.5,4$ (where $c^\ast_p=G(p)$) are, truncated to four decimals,
+\[36.9155,\ 18.3784,\ 12.2087,\ 9.1317,\ 7.2512,\ 3.5449,\ 2.4508,\ 2.\]
 \end{corollary}
 
 \begin{proof}
 $B(2)=G(2)=0$, $\frac{d}{dp}\mu_p|_{p=2}=\frac12\psi(2)=\frac12(1-\gamma)$ and
 $\frac{d}{dp}\log\bigl(2^{-p/2}\Gm(1+p)/\Gm(1+\frac p2)^2\bigr)|_{p=2}=-\frac12\log2+\psi(3)-\psi(2)
 =\frac12-\frac12\log2$, so $B'(2)=(1-\gamma)-1+\log2$. Since $p^\ast>2$, $c^\ast_p=B(p)$ near $2$.
-The values of the ratio follow from Theorem~\ref{thm:main} and the 50 digit evaluation in layer (b).
+Hence $c^\ast_p/c_{p,2}\to+\infty$. With $m=p/2$ we have $c_{p,2}=m^2(m-1)^2/8$ and
+$G(p)=(m-1)m\,\Gm(1+m)/4$, so on $[p^\ast,4]$, where $c^\ast_p=G(p)$ by Theorem~\ref{thm:main}(c),
+$c^\ast_p/c_{p,2}=2\Gm(1+m)/(m(m-1))$. Its logarithmic derivative in $m$ is
+$\psi(1+m)-\frac1m-\frac1{m-1}\le\psi(3)-\frac12-1=-\gamma<0$ for $1<m\le2$, because $\psi$ is
+increasing and $\psi(3)=\frac32-\gamma$; this gives strict decrease on $[p^\ast,4]$ and the value $2$
+at $p=4$. The value at $p^\ast$ is enclosed by evaluating both $2\Gm(1+m)/(m(m-1))$ and
+$8\tilde B/(m^2(m-1))$ (with $\tilde B=B/(m-1)$) in ball arithmetic on the certified bracket of
+$p^\ast$, and the grid values are Arb enclosures of $B/c_{p,2}$ or $G/c_{p,2}$; both are check (Z11) of
+layer (a). We make no claim of monotonicity on $(2,p^\ast)$ beyond these certified grid values.
 \end{proof}
 
 \paragraph{Method.} Section~\ref{sec:fourier} recalls the Fourier representation of the deficit
@@ -319,7 +331,9 @@ on $[\frac14,\frac32]$ and between consecutive zeros of $J_0$ up to $s=100$ by t
 adaptive Gauss-Legendre integrator of Arb (\texttt{acb\_calc\_integrate}, which requires and checks
 analyticity of the integrand on a neighbourhood of each subinterval; $|J_0|^y$ is evaluated with the
 correct sign branch on each interval between zeros, and with an absolute value bound on cells
-touching a zero); and on $[100,\infty)$ by explicit bounds using
+touching a zero: if $|J_0|\le M_u\le1$ there and $y\in[y_l,y_h]$, then
+$|J_0|^y|\log|J_0||^j\le\sup_{0<u\le M_u}u^{y_l}(-\log u)^j$, attained at
+$u=\min(M_u,e^{-j/y_l})$, since $u\mapsto u^{y_l}(-\log u)^j$ increases up to $e^{-j/y_l}$); and on $[100,\infty)$ by explicit bounds using
 $|J_0(s)|^2\le J_0(100)^2+J_1(100)^2$.
 
 \paragraph{Certificate.} The parameter region of Theorem~\ref{thm:lemmaA}(ii)-(iii), in $(y,p)$
@@ -394,7 +408,11 @@ D_2:=\frac{\mu_p-\Phi(b^2)}{m-1}=\frac{\Gm(1+m)-1}{m-1}-x_1LE_1((m-1)L)\\
 -(1-x_1)\bigl[(m+1)e^{(m-1)L}+LE_1((m-1)L)\bigr]-(m-1)x_1^m\sum_{k\ge2}h_kz^k .
 \end{multline*}
 It is evaluated in nested Taylor models (series in $x_1$ and in $m$, with Lagrange remainders from
-ball centred series and explicit tails for the $h_k$ sum). On $x_1\in[\frac35,1]$ we prove the
+ball centred series and explicit tails for the $h_k$ sum). The series of $E_1$ is summed to
+$n<N=40$; if $w=\sum_jw_jh^j$ is a Taylor model (in $x_1$ or in $m$), the tail is bounded
+coefficientwise by the Cauchy majorant $W(h)=\sum_j|w_j|h^j$: for every $\rho>0$,
+$\bigl|[h^j]\sum_{n\ge N}w^n/(n+1)!\bigr|\le\rho^{-j}\sum_{n\ge N}W(\rho)^n/(n+1)!$, and we take
+$\rho=\frac14$, with $W(\rho)$ computed from the enclosures of the $w_j$. On $x_1\in[\frac35,1]$ we prove the
 stronger inequality $D_2\ge\frac{G}{m-1}(x_1^2+\kappa(1-x_1)^2)$ by second order Taylor models in
 $(x_1,m)$. On the strip $x_1\in[\frac12,\frac35]$ we use that $D_2$ is symmetric about $x_1=\frac12$
 (the two term sum is symmetric in $a,b$), so $D_2'(\frac12)=0$. A strip cell
@@ -446,7 +464,7 @@ All computer assisted steps are reproducible from the public repository (MIT lic
 (python-flint 0.9.0, 96 bit working precision); it re-verifies every box of the three certificates
 from scratch, re-checks the tilings, Lemma~\ref{lem:bessel}, Lemma~\ref{lem:smallx},
 Proposition~\ref{prop:threshold} and the exact algebra (Rayleigh sums, Steinhaus fourth moment via
-fourth roots of unity, $B(4)=G(4)=1$). An AST audit confirms that the rigorous modules contain no
+fourth roots of unity, $B(4)=G(4)=1$) and the ratios of Corollary~\ref{cor:p2}. An AST audit confirms that the rigorous modules contain no
 floating point literal, no \texttt{float()} call and no import of \texttt{math}, \texttt{numpy} or
 \texttt{mpmath} (``AST (0, 0, 0)''); every geometric tail passes through a helper asserting $|y|<1$
 and using $r=\max(1,\cdot)|y|$.
@@ -457,7 +475,9 @@ against direct quadrature, the central limit constant, comparison with \cite{JTT
 vectors ($\hpcount$ checks).
 \item[(c)] \texttt{pytest -W error}: unit tests with adversarial negative controls (a corrupted
 Rayleigh sum, the Rademacher fourth moment, a shifted $p^\ast$ bracket, an excessive $\kappa$, a
-halved majorant target, the failure of convexity near $x_1=\frac12$ at $p\approx2.68$, broken tilings).
+halved majorant target, the failure of convexity near $x_1=\frac12$ at $p\approx2.68$, broken tilings,
+the endpoint $e^{-j/y_h}$ in place of $e^{-j/y_l}$ in the zero cell bound above, and a scalar
+$E_1$ tail bound applied to Taylor coefficients, both of which are shown to fail).
 \item[(d)] Lean~4.36.0 without Mathlib or any import (\texttt{lean/YM282.lean}, \leancount\ theorems,
 compiled with \texttt{-DwarningAsError=true}, no \texttt{sorry}, \texttt{admit} or
 \texttt{native\_decide}; every theorem depends only on \texttt{propext} and \texttt{Quot.sound}):

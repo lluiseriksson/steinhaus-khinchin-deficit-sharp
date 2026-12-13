@@ -43,14 +43,14 @@ jobs:
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
       - name: Forbidden tactics and imports
         run: |
-          ! grep -nE "\bsorry\b|\badmit\b|native_decide|^import" lean/YM282.lean
+          if grep -nE "\bsorry\b|\badmit\b|native_decide|^import" lean/YM282.lean; then echo "forbidden pattern found"; exit 1; fi
       - name: Layer (d) Lean, Init only, warnings as errors, axiom audit
         run: |
           cd lean
           lean --version
           (cat YM282.lean; cat axioms_check.lean.in) > Audit.lean
           lean -DwarningAsError=true Audit.lean | tee ../d.log
-          ! grep -E "sorryAx|Classical.choice|ofReduceBool" ../d.log
+          if grep -E "sorryAx|Classical.choice|ofReduceBool" ../d.log; then echo "forbidden pattern found"; exit 1; fi
           N=$(grep -c "^theorem " YM282.lean)
           test "$(grep -cE "depends on axioms: \[(propext|Quot.sound|propext, Quot.sound)\]|does not depend on any axioms" ../d.log)" -eq "$N"
 
@@ -64,5 +64,5 @@ jobs:
         run: |
           cd paper
           latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
-          ! grep -E "Warning|Overfull|Underfull" main.log
-          ! grep -nP "\x{2014}|\x{2013}" main.tex
+          if grep -E "Warning|Overfull|Underfull" main.log; then echo "forbidden pattern found"; exit 1; fi
+          if grep -nP "\x{2014}|\x{2013}" main.tex; then echo "forbidden pattern found"; exit 1; fi

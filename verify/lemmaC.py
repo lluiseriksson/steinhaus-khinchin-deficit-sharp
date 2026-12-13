@@ -66,8 +66,7 @@ def core(X, M, zsup):
     one = 0 * X + 0 * M + 1
     L = X.log()
     w = (M - 1) * L
-    e1, e1err = Ph.E1(w)
-    e1 = add_err_all(e1, e1err)
+    e1 = Ph.E1(w)
     z = (one - X) / X
     S = hh_sum_geo(M, z, zsup) if zsup <= Fr(2, 3) else Ph.hh_sum(M, z, zsup)
     Xm = (M * L).exp()

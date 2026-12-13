@@ -21,16 +21,58 @@ A = E.A
 KH = 400
 
 
+def E1_tail(w, N):
+    """Rigorous bounds for the tail T(w) = sum_{n>=N} w^n/(n+1)!.
+
+    arb input: returns one Fraction t with |T(w)| <= t.
+    arb_series input w = sum_j w_j h^j (truncated at ctx.cap): returns a list [t_0, ..., t_{cap-1}]
+    with |[h^j] T(w(h))| <= t_j, computed coefficient by coefficient from a Cauchy majorant
+    (YM-282 review UMO-2; no a-priori assumption on w is used):
+      W(h) = sum_j |w_j|^up h^j has nonnegative coefficients and majorises w, so
+      |[h^j] w^n| <= [h^j] W^n <= W(rho)^n / rho^j for every rho > 0, hence with R = W(rho)
+      |[h^j] T| <= rho^{-j} sum_{n>=N} R^n/(n+1)! <= rho^{-j} R^N/(N+1)! * 1/(1 - R/(N+2)).
+    Only the coefficients w_0..w_j enter [h^j] w^n, so the truncation of w at ctx.cap is harmless."""
+    if isinstance(w, arb_series):
+        cs = list(w.coeffs())
+        while len(cs) < ctx.cap:
+            cs.append(arb(0))
+        ab = [E.frac_upper(abs(c).upper()) for c in cs[:ctx.cap]]
+        rho = E1_RHO
+        R = _round_up(sum(a * rho ** j for j, a in enumerate(ab)))
+        base = _round_up(R ** N / E.FACT[N + 1] * E.geometric_tail(R / (N + 2), 0))
+        return [base / rho ** j for j in range(ctx.cap)]
+    R = _round_up(E.frac_upper(abs(w).upper()))
+    return _round_up(R ** N / E.FACT[N + 1] * E.geometric_tail(R / (N + 2), 0))
+
+
+def _round_up(q, bits=64):
+    """Smallest Fraction n/2^k >= q with about `bits` significant bits (q >= 0)."""
+    q = Fr(q)
+    if q == 0:
+        return q
+    k = bits - (q.numerator.bit_length() - q.denominator.bit_length())
+    n = -((-q.numerator * 2 ** k) // q.denominator) if k >= 0 else -((-q.numerator) // (q.denominator * 2 ** (-k)))
+    return Fr(n, 2 ** k) if k >= 0 else Fr(n * 2 ** (-k))
+
+
+E1_RHO = Fr(1, 4)
+
+
 def E1(w, N=40):
-    """(e^w - 1)/w = sum_{n>=0} w^n/(n+1)!  for |w| <= 1/2 (arb or arb_series), with tail."""
-    s = 0 * w + 1
+    """(e^w - 1)/w = sum_{n>=0} w^n/(n+1)!  (arb or arb_series w), returned as a rigorous
+    enclosure: partial sum to n < N plus the coefficient-wise tail bound of E1_tail."""
     term = 0 * w + 1
     tot = 0 * w
     for n in range(N):
         tot = tot + term / E.FACT[n + 1]
         term = term * w
-    # tail: |sum_{n>=N} w^n/(n+1)!| <= |w|^N/(N+1)! /(1-|w|), coefficientwise for series
-    return tot, Fr(1, 2) ** N / E.FACT[N + 1] * E.geometric_tail(Fr(1, 2), 0)
+    t = E1_tail(w, N)
+    if isinstance(w, arb_series):
+        cs = list(tot.coeffs())
+        while len(cs) < ctx.cap:
+            cs.append(arb(0))
+        return arb_series([c + E.err_arb(r) for c, r in zip(cs[:ctx.cap], t)])
+    return tot + E.err_arb(t)
 
 
 def gamma_dd(M, K=12):
@@ -107,8 +149,7 @@ def D2(X, M, zsup=None):
     one = 0 * X + 1
     L = X.log()
     w = (M - 1) * L
-    e1, e1err = E1(w)
-    e1 = add_err(e1, e1err)
+    e1 = E1(w)
     z = (one - X) / X
     if zsup is None:
         zsup = Fr(1)

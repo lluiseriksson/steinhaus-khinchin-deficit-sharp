@@ -23,7 +23,7 @@ Paper: [`paper/main.pdf`](paper/main.pdf).
 ## Proof outline
 * Haagerup type Fourier formula for the deficit and the weighted AM-GM inequality reduce the
   problem to the one coefficient inequality `I(x,p) >= min{0, I(1/2,p)}` (Lemma A).
-* Small coefficients `x <= 1/10`: Rayleigh sum expansion of `log J0` (Lemma 6.1, analytic, with an
+* Small coefficients `x <= 1/10`: Rayleigh sum expansion of `log J0` (Lemma 5.2, analytic, with an
   Arb-certified margin).
 * `x in [1/10, 1/2]` (all `x <= 1` when `p >= 13/4`): Taylor model box certificates in `(1/x, p)`.
 * A dominant coefficient `a_1^2 > 1/2` with `p < 13/4`: condition on the rest `R`, quadratic

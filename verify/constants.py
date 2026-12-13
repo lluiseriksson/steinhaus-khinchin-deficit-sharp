@@ -38,7 +38,7 @@ def Mn(n, P):
 
 
 def small_x_margin(plo, phi, xs=Fr(1, 10)):
-    """Lower bound (Fraction) over p in [plo, phi] of the small-x margin (paper, Lemma 6.1):
+    """Lower bound (Fraction) over p in [plo, phi] of the small-x margin (paper, Lemma 5.2):
       m(x,p) = P3/576 - P4/8192 - x P5/36864 - x^2 P6 (1/663552 + 3/262144) - x^3 3 P7/2359296
                - x^4 9 P8/33554432 - (4/x+4) e^{-1/x}/288 - e^{-1/x}/(32 x) - beta^{1/x}/(2 j^2 x),
     P_n = 2^{2n-p-1} Gamma(n-p/2), j^2 = 144/25.  Each subtracted term is nondecreasing in

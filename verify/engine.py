@@ -414,6 +414,15 @@ def gy_series6(z, Y, k):
     return h2 * q + 2 * h1 * q1 + h * q2
 
 
+def peak_bound(Mu, yl, j):
+    """Upper enclosure of sup_{0 < u <= Mu} u^yl (-log u)^j  (0 < Mu <= 1, yl > 0, j = 1, 2)."""
+    cap = (-arb(j) / yl).exp()
+    u = Mu if Mu < cap else cap
+    if not (u > 0):
+        u = cap
+    return (yl * u.log()).exp() * (-u.log()) ** j
+
+
 def gy_direct(z, Y, k, sgn, analytic):
     """d^k/dy^k g(s;y) in the direct form, branch-aware near zeros of J0."""
     z2 = z * z
@@ -443,22 +452,14 @@ def gy_direct(z, Y, k, sgn, analytic):
         if k == 0:
             B = (yl * Mu.log()).exp() if Mu > 0 else arb(0)
         else:
-            # u^y |log u|^j increasing on (0, e^{-j/y}); bound by value at min(Mu, e^{-j/y_h})
-            j = 1 if k == 1 else 2
-            cap = (-arb(j) / yh).exp()
-            uu = Mu if Mu < cap else cap
-            lg = -uu.log()
-            B1 = (yl * uu.log()).exp() * lg ** j
-            Bm = (yl * Mu.log()).exp()
-            B = (Bm + yh * B1) if k == 1 else (2 * (yl * uu.log()).exp() * (-(uu.log())) + yh * B1) \
-                if False else None
-            # simpler: k==1: |F(1+yL)| <= F + y F|L| ; k==2: |F(2L + y L^2)| <= 2 F|L| + y F L^2
-            cap1 = (-arb(1) / yh).exp()
-            u1 = Mu if Mu < cap1 else cap1
-            FL1 = (yl * u1.log()).exp() * (-u1.log())
-            cap2 = (-arb(2) / yh).exp()
-            u2 = Mu if Mu < cap2 else cap2
-            FL2 = (yl * u2.log()).exp() * u2.log() ** 2
+            # Since 0 < u <= Mu <= 1 and y >= yl:  u^y |log u|^j <= u^yl |log u|^j, and
+            # u -> u^yl (-log u)^j increases on (0, e^{-j/yl}] and decreases afterwards, so
+            # sup_{0<u<=Mu} = value at min(Mu, e^{-j/yl})  (YM-282 review UMO-1: the peak is at
+            # e^{-j/yl}, NOT e^{-j/yh}).  If the comparison is undecided we take the global peak.
+            Bm = (yl * Mu.log()).exp() if Mu > 0 else arb(0)
+            # k==1: |F(1+yL)| <= F + y F|L| ; k==2: |F(2L + y L^2)| <= 2 F|L| + y F L^2
+            FL1 = peak_bound(Mu, yl, 1)
+            FL2 = peak_bound(Mu, yl, 2)
             if k == 1:
                 B = Bm + yh * FL1
             else:

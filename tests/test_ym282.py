@@ -170,3 +170,70 @@ def test_lemmaB_box_and_negative_control():
     assert st == "OK" and info[0] < 1
     st, _, _ = CB.lemmaB_box((Fr(31, 32), Fr(1), pb[0], pb[1], ct / 2))   # target halved
     assert st == "FAIL"
+
+
+# ---------------------------------------------------------------- review regressions (V2)
+
+def test_umo1_peak_bound_uses_lower_endpoint():
+    """gy_direct fallback: sup_{0<u<=Mu, y in [yl,yh]} u^y (-log u)^j is attained at u = e^{-j/yl}.
+    Review example yl = 1, yh = 2, j = 2: the true sup (2/e)^2 = 0.5413... must be enclosed; the
+    buggy cap e^{-j/yh} gives only e^{-1} = 0.3679..."""
+    from flint import arb
+    true = (arb(2) / arb(1).exp()) ** 2
+    assert E.peak_bound(arb(1), arb(1), 2).upper() >= true.lower()
+    buggy_cap = (-arb(2) / 2).exp()
+    buggy = buggy_cap * buggy_cap.log() ** 2
+    assert buggy.upper() < true.lower()          # negative control: the old formula underestimates
+
+
+@pytest.mark.parametrize("yl,yh,j,Mu", [(Fr(1), Fr(2), 1, Fr(1)), (Fr(1), Fr(2), 2, Fr(9, 10)),
+                                        (Fr(5, 2), Fr(3), 2, Fr(1, 2)), (Fr(2), Fr(10), 1, Fr(1, 100)),
+                                        (Fr(1), Fr(3, 2), 2, Fr(1, 20))])
+def test_umo1_peak_bound_dominates_grid(yl, yh, j, Mu):
+    from flint import arb
+    B = E.peak_bound(E.A(Mu), E.A(yl), j).upper()
+    for iu in range(1, 201):
+        u = E.A(Mu) * iu / 200
+        for iy in range(0, 11):
+            y = E.A(yl) + (E.A(yh) - E.A(yl)) * iy / 10
+            v = (y * u.log()).exp() * (-u.log()) ** j
+            assert v.lower() <= B
+
+
+def test_umo2_E1_series_tail_is_coefficientwise_sound():
+    """physical.E1 on arb_series: the h^0, h^1, h^2 tail bounds must dominate the true tail
+    coefficients at (x1, m) = (1/2, 13/8) computed at 600 bits (review: the true h^2 tail is
+    5.7e-61, above the old scalar bound 5.4e-62)."""
+    import physical as Ph
+    from flint import arb, arb_series
+    old_prec, old_cap = ctx.prec, ctx.cap
+    try:
+        ctx.cap = 3
+        N = 40
+        for xs, direction in ((Fr(1, 2), "x"), (Fr(1, 2), "m"), (Fr(3, 5), "x")):
+            ctx.prec = 600
+            if direction == "x":
+                X = arb_series([E.A(xs), arb(1)])
+                w = (E.A(Fr(13, 8)) - 1) * X.log()
+            else:
+                M = arb_series([E.A(Fr(13, 8)), arb(1)])
+                w = (M - 1) * E.A(xs).log()
+            full = (w.exp() - 1) / w
+            part = 0 * w
+            term = 0 * w + 1
+            for n in range(N):
+                part = part + term / E.FACT[n + 1]
+                term = term * w
+            true_tail = full - part
+            ctx.prec = 96
+            bounds = Ph.E1_tail(w, N)
+            for k in range(3):
+                assert abs(true_tail.coeffs()[k]).upper() <= E.A(bounds[k])
+            if direction == "x" and xs == Fr(1, 2):
+                old = Fr(1, 2) ** N / E.FACT[N + 1] * 2
+                assert abs(true_tail.coeffs()[2]).lower() > E.A(old)     # negative control
+            enc = Ph.E1(w)
+            for k in range(3):
+                assert enc.coeffs()[k].contains(full.coeffs()[k])
+    finally:
+        ctx.prec, ctx.cap = old_prec, old_cap
