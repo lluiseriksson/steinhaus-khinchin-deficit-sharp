@@ -33,7 +33,7 @@ Paper: [`paper/main.pdf`](paper/main.pdf).
 ## Verification (five layers): `./run_all.sh` prints `RUN_ALL_PASS`
 | layer | file | content |
 |---|---|---|
-| (a) | `verify/verify_zero_float.py` | exact `Fraction` + Arb balls; re-verifies **every** box of `certs/*.json`, tilings, Bessel facts, small-x lemma, threshold, exact algebra; AST audit `(0, 0, 0)` (no float literal, no `float()`, no math/numpy/mpmath) |
+| (a) | `verify/verify_zero_float.py` | exact `Fraction` + Arb balls; re-verifies **every** box of `certs/*.json`, tilings, Bessel facts, small-x lemma, threshold, exact algebra, Corollary 1.3 ratios (Z11); AST audit `(0, 0, 0)` (no float literal, no `float()`, no math/numpy/mpmath) |
 | (b) | `verify/hp_check.py` | independent 50 digit mpmath cross checks (40 checks) |
 | (c) | `tests/` | `pytest -W error`, unit tests with adversarial negative controls |
 | (d) | `lean/YM282.lean` | Lean 4.36.0, no imports, `-DwarningAsError=true`, no sorry/admit/native_decide, axioms within {propext, Quot.sound}: proof skeleton + exact certificate content |
@@ -44,6 +44,16 @@ Certificates are regenerated with `python verify/cert_lemmaA.py gen N` and
 data and the paper's numbers from them.
 
 Requirements: Python 3.12, `python-flint==0.9.0`, `mpmath==1.3.0`, `pytest`; Lean 4.36.0; TeX Live.
+
+## Revision V2 (blind review fixes)
+* `verify/engine.py:gy_direct`: on cells touching a zero of `J0`, `sup_{0<u<=Mu} u^y |log u|^j` over
+  `y in [yl, yh]` is now bounded at `u = min(Mu, e^{-j/yl})` (the previous code used `e^{-j/yh}`, which
+  underestimates); Lemma A certificate regenerated (same 164 boxes, min lower bound `9.6736e-5`).
+* `verify/physical.py:E1`: the tail of `(e^w-1)/w` is bounded coefficient by coefficient for Taylor
+  models via a Cauchy majorant, instead of a scalar bound; Lemma C certificate regenerated.
+* Corollary 1.3: no global monotonicity claim on `(2, 4]`; proved decrease on `[p*, 4]`, certified ratio
+  `c*_p/c_{p,2}` at `p*` in `[8.1675, 8.1676]` and certified grid values.
+* `run_all.sh` / CI: `! grep` checks (ignored by `set -e`) replaced by explicit failures.
 
 ## License
 MIT, see [LICENSE](LICENSE).
