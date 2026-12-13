@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Layer (a) exact rationals and Arb balls, every certificate box re-verified
+        run: |
+          python -u verify/verify_zero_float.py --nproc 4 | tee a.log
+          grep -q "^ALL_PASS" a.log
+          grep -q "^AST (0, 0, 0)" a.log
+      - name: Lean file and paper numbers in sync with the certificates
+        run: |
+          python lean/gen_lean.py
+          python paper/gen_numbers.py
+          git diff --exit-code certs/scalars.json lean/YM282.lean lean/axioms_check.lean.in paper/numbers.tex
+      - name: Layer (b) 50 digit cross check
+        run: |
+          python -u verify/hp_check.py | tee b.log
+          grep -q "^HP_ALL_PASS (40 checks)" b.log
+      - name: Layer (c) pytest with warnings as errors
+        run: python -m pytest -W error -q tests
+
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.36.0
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Forbidden tactics and imports
+        run: |
+          ! grep -nE "\bsorry\b|\badmit\b|native_decide|^import" lean/YM282.lean
+      - name: Layer (d) Lean, Init only, warnings as errors, axiom audit
+        run: |
+          cd lean
+          lean --version
+          (cat YM282.lean; cat axioms_check.lean.in) > Audit.lean
+          lean -DwarningAsError=true Audit.lean | tee ../d.log
+          ! grep -E "sorryAx|Classical.choice|ofReduceBool" ../d.log
+          N=$(grep -c "^theorem " YM282.lean)
+          test "$(grep -cE "depends on axioms: \[(propext|Quot.sound|propext, Quot.sound)\]|does not depend on any axioms" ../d.log)" -eq "$N"
+
+  paper:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install TeX
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended lmodern latexmk
+      - name: Layer (e) paper builds with zero warnings, no en/em dashes
+        run: |
+          cd paper
+          latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+          ! grep -E "Warning|Overfull|Underfull" main.log
+          ! grep -nP "\x{2014}|\x{2013}" main.tex

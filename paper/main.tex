@@ -1,0 +1,495 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage[hidelinks]{hyperref}
+\input{numbers.tex}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Gm}{\Gamma}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\title{The sharp deficit in the Gaussian stability Khinchin inequality\\
+for Steinhaus sums, $2<p\le4$}
+\author{YM-282 (Eriksson Lab, lenovo-ym node)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Let $\xi_1,\xi_2,\dots$ be independent Steinhaus random variables (uniform on the unit circle
+of $\C$) and let $Z$ be a standard complex Gaussian, $\E|Z|^2=1$. For $p>2$ and real
+coefficients with $\sum a_j^2=1$ one has $\E|\sum a_j\xi_j|^p\le\E|Z|^p=\Gm(1+\frac p2)$, and
+Jakimiuk, Tang and Tkocz recently proved the stability version
+$\E|\sum a_j\xi_j|^p\le\E|Z|^p-c\sum a_j^4$ with an explicit constant which is of the optimal
+order only in high dimension. We determine the optimal constant for Steinhaus sums on the whole
+range $2<p\le4$:
+\[
+c^\ast_p=\min\Bigl\{\,2\Bigl(\Gm(1+\tfrac p2)-2^{-p/2}\frac{\Gm(1+p)}{\Gm(1+\frac p2)^2}\Bigr),\
+\Gm(1+\tfrac p2)\,\frac{p(p-2)}{16}\Bigr\}.
+\]
+The first term is the deficit of the two term sum $(\xi_1+\xi_2)/\sqrt2$, the second is the
+Edgeworth (central limit) constant of the flat sums. They cross exactly once, at
+$p^\ast=\pstar\ldots$: the two term sum is extremal for $2<p\le p^\ast$ and the flat sums are
+asymptotically extremal for $p^\ast\le p\le4$. In particular $c^\ast_p\sim(\log2-\gamma)(p-2)$ as
+$p\downarrow2$, while the previously known constant is of order $(p-2)^2$. The proof combines
+Haagerup's Fourier representation with a weighted AM-GM inequality, a Rayleigh sum expansion for
+small coefficients, a quadratic majorant in the radial variable for a dominant coefficient, and
+rigorous ball arithmetic certificates, independently cross checked in 50 digit arithmetic and,
+for their exact rational content, in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+A Steinhaus random variable $\xi$ is uniformly distributed on $\{z\in\C:|z|=1\}$. For real
+$a_1,\dots,a_n$ with $\sum a_j^2=1$ put $S=\sum_j a_j\xi_j$ with $\xi_j$ independent Steinhaus
+variables, and let $Z$ be a standard complex Gaussian ($\E|Z|^2=1$, so that
+$\E|Z|^p=\Gm(1+\frac p2)$). The sharp Khinchin inequality of K\"onig and Kwapie\'n
+\cite{KK} (for $p\ge2$, extending Haagerup's real method \cite{Haagerup}) states
+\begin{equation}\label{eq:khinchin}
+\E|S|^p\le\Gm(1+\tfrac p2),\qquad p\ge2,
+\end{equation}
+with equality only in the limit of flat coefficients. Recently Jakimiuk, Tang and Tkocz
+\cite{JTT} proved, for vectors uniform on the sphere $S^{d-1}$ and every $p\ge2$, the stability
+(deficit) version
+\begin{equation}\label{eq:jtt}
+\E|S|^p\le\E|Z|^p-c_{p,d}\sum_j a_j^4,\qquad
+c_{p,d}=\frac{(p+d-2)(p+d-4)}{24d^2(d+2)}\cdot3p(p-2)\quad(2\le p\le4),
+\end{equation}
+and they showed that the order $1/d$ of $c_{p,d}$ is optimal as $d\to\infty$. For fixed $d$ the
+optimal constant was not known. For $d=2$ (Steinhaus variables, $\R^2\simeq\C$) their constant
+is $c_{p,2}=p^2(p-2)^2/128$.
+
+\begin{definition}
+For $2<p\le4$ let $c^\ast_p$ be the largest constant $c$ such that
+$\E|\sum_ja_j\xi_j|^p\le\Gm(1+\frac p2)-c\sum_ja_j^4$ for all $n$ and all real $a$ with
+$\sum a_j^2=1$. Put $\mu_p=\Gm(1+\frac p2)$ and
+\[
+B(p)=2\Bigl(\mu_p-2^{-p/2}\frac{\Gm(1+p)}{\Gm(1+\frac p2)^2}\Bigr),\qquad
+G(p)=\mu_p\,\frac{p(p-2)}{16}.
+\]
+\end{definition}
+
+Here $2^{-p/2}\Gm(1+p)/\Gm(1+\frac p2)^2=\E|(\xi_1+\xi_2)/\sqrt2|^p$, so $B(p)$ is the deficit of
+the two term vector $a=(2^{-1/2},2^{-1/2})$ divided by $\sum a_j^4=\frac12$, and $G(p)$ is the
+limit of $n(\mu_p-\E|n^{-1/2}\sum_{j\le n}\xi_j|^p)$ (Proposition~\ref{prop:clt}).
+
+\begin{theorem}\label{thm:main}
+Let $2<p\le4$.
+\begin{enumerate}
+\item[(a)] For every $n$ and all real $a_1,\dots,a_n$ with $\sum a_j^2=1$,
+\[
+\E\Bigl|\sum_{j=1}^na_j\xi_j\Bigr|^p\le\Gm(1+\tfrac p2)-\min\{B(p),G(p)\}\sum_{j=1}^na_j^4 .
+\]
+\item[(b)] The constant is optimal: $c^\ast_p=\min\{B(p),G(p)\}$. If $B(p)\le G(p)$ equality holds
+for $a=(2^{-1/2},2^{-1/2})$; if $G(p)\le B(p)$ the flat vectors $a=(n^{-1/2},\dots,n^{-1/2})$
+attain it as $n\to\infty$.
+\item[(c)] There is a unique $p^\ast\in(2,4)$ with $B(p^\ast)=G(p^\ast)$; $B<G$ on $(2,p^\ast)$,
+$B>G$ on $(p^\ast,4)$ and $B(4)=G(4)=1$. Numerically
+\[p^\ast=\pstarlong\ldots\in[\pstarlo,\pstarhi]\quad\text{(certified bracket).}\]
+\end{enumerate}
+\end{theorem}
+
+Thus the extremal configuration undergoes a phase transition at $p^\ast$: below $p^\ast$ the
+deficit is minimised by the two term sum, above $p^\ast$ by the central limit regime. At
+$p=4$ the identity $\E|S|^4=2-\sum a_j^4$ gives $c^\ast_4=1$, twice the value $c_{4,2}=\frac12$
+of \eqref{eq:jtt}.
+
+\begin{corollary}\label{cor:p2}
+$c^\ast_p/(p-2)\to\log2-\gamma=0.11593\ldots$ as $p\downarrow2$ ($\gamma$ is Euler's constant),
+whereas $G(p)/(p-2)\to\frac18$ and $c_{p,2}=O((p-2)^2)$. The ratio $c^\ast_p/c_{p,2}$ decreases
+from $+\infty$ to $2$ on $(2,4]$; at $p^\ast$ it equals $8.17\ldots$.
+\end{corollary}
+
+\begin{proof}
+$B(2)=G(2)=0$, $\frac{d}{dp}\mu_p|_{p=2}=\frac12\psi(2)=\frac12(1-\gamma)$ and
+$\frac{d}{dp}\log\bigl(2^{-p/2}\Gm(1+p)/\Gm(1+\frac p2)^2\bigr)|_{p=2}=-\frac12\log2+\psi(3)-\psi(2)
+=\frac12-\frac12\log2$, so $B'(2)=(1-\gamma)-1+\log2$. Since $p^\ast>2$, $c^\ast_p=B(p)$ near $2$.
+The values of the ratio follow from Theorem~\ref{thm:main} and the 50 digit evaluation in layer (b).
+\end{proof}
+
+\paragraph{Method.} Section~\ref{sec:fourier} recalls the Fourier representation of the deficit
+and Haagerup's AM-GM device, which reduce part (a) to a one dimensional inequality
+$I(x,p)\ge\min\{0,I(\frac12,p)\}$ for a single coefficient $x=a_j^2$ (Lemma~A,
+Section~\ref{sec:lemmaA}). For small $x$ this follows from the Rayleigh sum expansion of
+$\log J_0$ (Lemma~\ref{lem:smallx}); for $x\in[\frac1{10},\frac12]$, and for all $x\le1$ when
+$p\ge\frac{13}4$, it is certified by rigorous Taylor models. When $p<\frac{13}4$ and one coefficient
+exceeds $\frac12$ the AM-GM bound is too weak; we then condition on the remaining sum $R$ and
+use a quadratic majorant of $\sigma\mapsto\E|a+\sqrt\sigma\,\xi|^p$ (Lemma~B) together with a
+two term inequality (Lemma~C), Section~\ref{sec:caseII}. The threshold is analysed in
+Section~\ref{sec:threshold}, sharpness in Section~\ref{sec:sharp}, and the verification
+architecture in Section~\ref{sec:verif}.
+
+\section{Fourier representation and the AM-GM reduction}\label{sec:fourier}
+
+Identify $\C=\R^2$. For $w\in\R^2$, $\E e^{i\langle w,\xi\rangle}=J_0(|w|)$ and
+$\E e^{i\langle w,Z\rangle}=e^{-|w|^2/4}$. Hence $\E J_0(t|S|)=\prod_jJ_0(a_jt)$ for $t\ge0$.
+
+\begin{lemma}\label{lem:fourier}
+For $2<p<4$ put $K_p=2^{p+1}\Gm(1+\frac p2)/\Gm(-\frac p2)>0$. Then
+$u^p=K_p\int_0^\infty(J_0(ut)-1+\frac{u^2t^2}4)\,t^{-p-1}\dd t$ for $u\ge0$, and for every $S$ as above
+\begin{equation}\label{eq:deficit}
+\mu_p-\E|S|^p=K_p\int_0^\infty\Bigl(e^{-t^2/4}-\prod_jJ_0(a_jt)\Bigr)t^{-p-1}\dd t .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The function $v\mapsto J_0(v)-1+v^2/4$ is nonnegative (average $\cos(v\sin\theta)\ge1-\frac12v^2\sin^2\theta$
+over $\theta$), is $O(v^4)$ at $0$ and $O(v^2)$ at
+$\infty$, so the integral converges for $2<p<4$; scaling gives the factor $u^p$ and the Mellin
+transform of $J_0$ (see \cite{Watson}) gives the value $1/K_p$ of the integral at $u=1$.
+Apply the identity to $|S|$ and to $|Z|$, take expectations (Tonelli, the integrands being
+nonnegative) and subtract; the quadratic terms cancel because $\E|S|^2=\E|Z|^2=1$.
+\end{proof}
+
+\paragraph{The AM-GM step.} Write $x_j=a_j^2$, so $\sum x_j=1$. By the weighted AM-GM inequality,
+$\prod_jJ_0(a_jt)\le\prod_j(|J_0(a_jt)|^{1/x_j})^{x_j}\le\sum_jx_j|J_0(a_jt)|^{1/x_j}$, and
+$e^{-t^2/4}=\sum_jx_je^{-t^2/4}$. Since $K_p>0$, \eqref{eq:deficit} gives
+\begin{equation}\label{eq:amgm}
+\mu_p-\E|S|^p\ \ge\ K_p\sum_jx_j\int_0^\infty\bigl(e^{-t^2/4}-|J_0(\sqrt{x_j}\,t)|^{1/x_j}\bigr)t^{-p-1}\dd t .
+\end{equation}
+Let $W_G(t)=t^4e^{-t^2/4}/64$; a Gamma integral gives $K_p\int_0^\infty W_G(t)t^{-p-1}\dd t=G(p)$.
+For $0<x\le1$ and $2\le p\le4$ define
+\begin{equation}\label{eq:I}
+I(x,p)=\int_0^\infty\Bigl[\frac{e^{-t^2/4}-|J_0(\sqrt x\,t)|^{1/x}}{x}-W_G(t)\Bigr]t^{-p-1}\dd t .
+\end{equation}
+The bracket is $O(t^6)$ at $0$ (Section~\ref{sec:rayleigh}), so $I$ is finite also at $p=4$.
+Then \eqref{eq:amgm} reads
+\begin{equation}\label{eq:reduction}
+\mu_p-\E|S|^p\ \ge\ G(p)\sum_jx_j^2+K_p\sum_jx_j^2\,I(x_j,p).
+\end{equation}
+For the two term vector both AM-GM steps are equalities ($J_0(t/\sqrt2)^2=|J_0(t/\sqrt2)|^2$), so
+$\frac12B(p)=\frac12G(p)+\frac12K_pI(\frac12,p)$, i.e.
+\begin{equation}\label{eq:D}
+B(p)-G(p)=K_p\,D(p),\qquad D(p):=I(\tfrac12,p).
+\end{equation}
+Consequently $\min\{B,G\}=G+K_p\min\{0,D\}$, and \eqref{eq:reduction} yields:
+
+\begin{proposition}[Case I]\label{prop:caseI}
+Let $2<p<4$. If $I(x,p)\ge\min\{0,D(p)\}$ for every $x$ in a set $X_p\subset(0,1]$, then
+Theorem~\ref{thm:main}(a) holds for all $a$ with every $a_j^2\in X_p$.
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:reduction}, the deficit minus $\min\{B,G\}\sum x_j^2$ is at least
+$K_p\sum_jx_j^2(I(x_j,p)-\min\{0,D\})\ge0$. (This summation step is the Lean theorem
+\texttt{lemmaA\_sum}.)
+\end{proof}
+
+\section{Bessel facts and Rayleigh sums}\label{sec:rayleigh}
+
+Let $0<j_{0,1}<j_{0,2}<\dots$ be the positive zeros of $J_0$ and $\sigma_m=\sum_kj_{0,k}^{-2m}$.
+From $J_0(u)=\prod_k(1-u^2/j_{0,k}^2)$,
+\begin{equation}\label{eq:logJ}
+-\log J_0(u)=\sum_{m\ge1}\frac{\sigma_m}mu^{2m}\qquad(|u|<j_{0,1}),
+\end{equation}
+and comparing with $J_0(\sqrt v)=\sum_n(-v/4)^n/(n!)^2$ gives the Newton identities
+$nc_n+\sum_{k=1}^n\sigma_kc_{n-k}=0$, $c_n=(-1/4)^n/(n!)^2$, hence exact rationals
+$\sigma_1=\frac14$, $\sigma_2=\frac1{32}$, $\sigma_3=\frac1{192}$, $\sigma_4=\frac{11}{12288}$, \dots\
+(we use $\sigma_1,\dots,\sigma_{40}$). Clearly $\sigma_{m+1}\le\sigma_m/j_{0,1}^2$. Thus
+$-\log J_0(u)=\frac{u^2}4+\frac{u^4}{64}+\frac{u^6}{576}+\dots$, which explains the factor $W_G$.
+
+\begin{lemma}\label{lem:bessel}
+(i) $J_0>0$ on $[0,\frac{12}5]$, so $j_{0,1}^2>\frac{144}{25}$. (ii) $|J_0(u)|\le\beta:=\frac{81}{200}$ for
+$u\ge\frac{12}5$.
+\end{lemma}
+
+\begin{proof}
+(i) and the bound on $[\frac{12}5,\frac{39}{10}]$ are checked with $480$ and $3000$ Arb balls using
+$|J_0'|=|J_1|\le1$. For $u\ge\frac{39}{10}$ use that $(J_0^2+J_1^2)'=-2J_1^2/u\le0$ and
+$J_0^2+J_1^2<\beta^2$ at $u=\frac{39}{10}$.
+\end{proof}
+
+\section{The threshold}\label{sec:threshold}
+
+\begin{proposition}\label{prop:threshold}
+$D<0$ on $[2,\frac{12}5]$, $D'>0$ on $[\frac{12}5,\frac52]$ and $D>0$ on $[\frac52,4]$. Moreover
+$B-G<0$ at $\pstarlo$ and $B-G>0$ at $\pstarhi$.
+\end{proposition}
+
+\begin{proof}
+$D(p)=I(\frac12,p)=2^{-p/2}J(2,p)$ in the notation of Section~\ref{sec:lemmaA}. The signs are
+certified by Arb enclosures of $J(2,p)$ and $\partial_pJ(2,p)$ (with ball enclosures of
+$\partial_p^2J$ for the Taylor remainder) on $16$, $8$ and $30$ subintervals respectively; the
+largest upper bound of $D$ on $[2,\frac{12}5]$ is $\Dnegmax$, the smallest lower bound of $D'$ is
+$\Dprimemin$, and of $D$ on $[\frac52,4]$ is $\Dposmin$. The values of $B-G$ at the bracket
+endpoints are evaluated directly from the closed forms: $B-G\le\BGlo$ and $B-G\ge\BGhi$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(c)]
+By \eqref{eq:D} and $K_p>0$, $B-G$ has the sign of $D$ on $(2,4)$. $D$ is negative on
+$(2,\frac{12}5]$, strictly increasing on $[\frac{12}5,\frac52]$ and positive on $[\frac52,4)$, so it has
+exactly one zero $p^\ast$, which lies in $[\pstarlo,\pstarhi]$ by the bracket. At $p=4$:
+$B(4)=2(2-\frac14\cdot\frac{24}4)=1$ and $G(4)=2\cdot\frac{8}{16}=1$.
+\end{proof}
+
+\section{Lemma A: a single coefficient}\label{sec:lemmaA}
+
+\begin{theorem}[Lemma A]\label{thm:lemmaA}
+$I(x,p)\ge\min\{0,D(p)\}$ in each of the cases
+(i) $0<x\le\frac1{10}$, $2\le p\le4$;
+(ii) $\frac1{10}\le x\le\frac12$, $2\le p\le\frac{13}4$;
+(iii) $\frac1{10}\le x\le1$, $\frac{13}4\le p\le4$.
+In case (i) even $I(x,p)>0$.
+\end{theorem}
+
+\subsection{Small coefficients}
+
+\begin{lemma}\label{lem:smallx}
+For $0<x\le\frac1{10}$ and $2\le p\le4$, $I(x,p)/x\ge m(\frac1{10},p)>0$, where with
+$P_n=\int_0^\infty t^{2n-p-1}e^{-t^2/4}\dd t=2^{2n-p-1}\Gm(n-\frac p2)$,
+\begin{multline*}
+m(x,p)=\frac{P_3}{576}-\frac{P_4}{8192}-\frac{xP_5}{36864}-x^2P_6\Bigl(\frac1{663552}+\frac3{262144}\Bigr)
+-\frac{3x^3P_7}{2359296}-\frac{9x^4P_8}{33554432}\\
+-\frac{(4/x+4)e^{-1/x}}{288}-\frac{e^{-1/x}}{32x}-\frac{\beta^{1/x}}{2j^2x},\qquad j^2=\frac{144}{25}.
+\end{multline*}
+\end{lemma}
+
+\begin{proof}
+Put $u=\sqrt x\,t$ and split $(0,\infty)$ at $T_a=2/\sqrt x$ and $T_1=j/\sqrt x$ (so $u^2=4$ and
+$u=\frac{12}5$; $1\le T_a<T_1$). Write $b(t)$ for the bracket in \eqref{eq:I}.
+
+\emph{Range $t\le T_a$.} By \eqref{eq:logJ}, $|J_0(u)|^{1/x}=e^{-t^2/4-\mathcal E}$ with
+$\mathcal E=\frac{xt^4}{64}+x^2t^6H(u)\ge0$, $H(u)=\sum_{m\ge3}\sigma_mu^{2m-6}/m$. Using
+$\sigma_{m+1}\le\frac{25}{144}\sigma_m$ and $u^2\le4$,
+$0\le H(u)-\frac1{576}\le\frac{\sigma_4}4u^2\sum_{k\ge0}(\frac{100}{144})^k=\frac3{4096}\,xt^2$.
+From $1-e^{-\mathcal E}\ge\mathcal E-\mathcal E^2/2$,
+\[
+\frac{b(t)}{x}\ge e^{-t^2/4}\Bigl[t^6H(u)-\tfrac12\bigl(\tfrac{t^4}{64}+xt^6H(u)\bigr)^2\Bigr]
+\ge e^{-t^2/4}\Bigl[\tfrac{t^6}{576}-\tfrac12\bigl(\alpha+\beta_1+\delta\bigr)^2\Bigr],
+\]
+with $\alpha=\frac{t^4}{64}$, $\beta_1=\frac{xt^6}{576}$, $\delta=\frac{3x^2t^8}{4096}$. Expanding the square
+gives the coefficients $\frac1{8192},\frac1{36864},\frac1{663552}+\frac3{262144},\frac3{2359296},\frac9{33554432}$ of
+$t^8,xt^{10},x^2t^{12},x^3t^{14},x^4t^{16}$. Integrate against $t^{-p-1}$: the negative terms are
+bounded by their integrals over $(0,\infty)$, and the positive term loses
+$\int_{T_a}^\infty t^{5-p}e^{-t^2/4}\dd t/576\le(T_a^2+4)e^{-T_a^2/4}/288$ (as $t\ge1$, $5-p\le3$).
+
+\emph{Range $T_a\le t\le T_1$.} Here $J_0(u)>0$ and $-\log J_0(u)\ge u^2/4$, so $b(t)\ge-W_G(t)$ and
+$\int_{T_a}^\infty W_Gt^{-p-1}\le\int_{T_a}^\infty te^{-t^2/4}/64=e^{-T_a^2/4}/32$.
+
+\emph{Range $t\ge T_1$.} By Lemma~\ref{lem:bessel}(ii), $b(t)\ge-\beta^{1/x}/x-W_G(t)$ and
+$\int_{T_1}^\infty t^{-p-1}\le T_1^{-2}/2=x/(2j^2)$.
+
+Dividing by $x$ and collecting gives $I(x,p)/x\ge m(x,p)$. Every subtracted term of $m$ is
+nondecreasing in $x\in(0,\frac1{10}]$ (for the last one because $\frac{d}{dx}(\beta^{1/x}/x)=
+\beta^{1/x}(\log\frac1\beta-x)/x^3>0$), so $m(x,p)\ge m(\frac1{10},p)$. Finally
+$m(\frac1{10},p)\ge\smallxmin>0$ is certified with Arb on $16$ subintervals of $[2,4]$.
+\end{proof}
+
+\subsection{Taylor model certificates}
+
+Substituting $t=s\sqrt y$ with $y=1/x\in[1,10]$,
+\begin{gather*}
+I(x,p)=x^{p/2}J(y,p),\qquad J(y,p)=\int_0^\infty g(s;y)s^{-p-1}\dd s,\\
+g(s;y)=y\bigl(e^{-ys^2/4}-|J_0(s)|^y\bigr)-\frac{y^2s^4}{64}e^{-ys^2/4}.
+\end{gather*}
+Note that $J_0$ no longer depends on $y$. The condition $I(x,p)\ge\min\{0,D(p)\}$ follows from
+either of
+\begin{align*}
+(\mathrm J)&\quad J(y,p)>0,\\
+(\mathrm M)&\quad M(y,p):=J(y,p)-(y/2)^{p/2}J(2,p)>0\quad(\text{i.e. }I(x,p)>I(\tfrac12,p)),\\
+(\mathrm N)&\quad N(y',p):=\partial_yJ(y',p)-\tfrac p{2y'}J(y',p)>0\ \text{for all }y'\in[2,y],
+\end{align*}
+the last because $\partial_y(y^{-p/2}J)=y^{-p/2}N$, which gives $I(x,p)\ge I(\frac12,p)$.
+
+\paragraph{Enclosures.} On a box $[y_0\pm h_y]\times[p_0\pm h_p]$ we bound $F\in\{J,M,N\}$ from
+below by $F(y_0,p_0)-h_y|\partial_yF|-h_p|\partial_pF|+\frac12h_y^2\min(0,\partial^2_yF)
++\frac12h_p^2\min(0,\partial_p^2F)-h_yh_p|\partial_y\partial_pF|$, with point values and gradients
+at the centre and second derivatives enclosed over the box. All derivatives are integrals of
+$\partial_y^k\partial_p^j[g\,s^{-p-1}]$, $k+j\le2$, evaluated as follows: on $[0,\frac14]$ by the
+Rayleigh series of $g/s^6$ (from \eqref{eq:logJ}, with explicit geometric tails guarded by
+$\sigma_{m+1}\le\sigma_m\cdot\frac{25}{144}$) integrated against exact moments of $s^{5-p}|\log s|^j$;
+on $[\frac14,\frac32]$ and between consecutive zeros of $J_0$ up to $s=100$ by the rigorous
+adaptive Gauss-Legendre integrator of Arb (\texttt{acb\_calc\_integrate}, which requires and checks
+analyticity of the integrand on a neighbourhood of each subinterval; $|J_0|^y$ is evaluated with the
+correct sign branch on each interval between zeros, and with an absolute value bound on cells
+touching a zero); and on $[100,\infty)$ by explicit bounds using
+$|J_0(s)|^2\le J_0(100)^2+J_1(100)^2$.
+
+\paragraph{Certificate.} The parameter region of Theorem~\ref{thm:lemmaA}(ii)-(iii), in $(y,p)$
+coordinates $([2,10]\times[2,\frac{13}4])\cup([1,10]\times[\frac{13}4,4])$, is tiled by $\nboxA$ boxes
+(adaptive bisection); $\nstrip$ boxes tile the strip $[2,\frac{11}5]\times[2,\frac{13}5]$ around the two
+term point and are certified by (N), the others by (J) ($\nJ$ boxes) or (M) ($\nM$ boxes). The tiling
+is checked exactly (all boxes inside the region, pairwise disjoint interiors, total area equal to
+the area of the region) both in Python and in Lean (\texttt{lemmaA\_tiling}, \texttt{strip\_tiling}).
+The smallest certified lower bound is $\Aminlb$.
+
+\section{Case II: a dominant coefficient}\label{sec:caseII}
+
+Let $2<p<\frac{13}4$ and suppose $x_1=a_1^2>\frac12$ (at most one coefficient can exceed $\frac12$; if
+none does, Proposition~\ref{prop:caseI} and Theorem~\ref{thm:lemmaA}(i)-(ii) apply). Put $a=a_1>0$,
+$b^2=1-a^2$, $m=p/2\in(1,\frac{13}8)$, $c=\min\{B,G\}$ and $R=\sum_{j\ge2}a_j\xi_j$. By rotation
+invariance of $\xi_1$, $\E|S|^p=\E\,\Phi(|R|^2)$ where
+\[
+\Phi(\sigma)=\E|a+\sqrt\sigma\,\xi|^p=\begin{cases}a^{2m}\,{}_2F_1(-m,-m;1;\sigma/a^2),&\sigma\le a^2,\\
+\sigma^m\,{}_2F_1(-m,-m;1;a^2/\sigma),&\sigma\ge a^2.\end{cases}
+\]
+The Steinhaus moments give $\E|R|^2=b^2$ and $\E(|R|^2-b^2)^2=\E|R|^4-b^4=b^4-\sum_{j\ge2}a_j^4$.
+
+\begin{lemma}[Lemma B: quadratic majorant]\label{lem:B}
+There is a piecewise constant $\kappa=\kappa(p)\ge1$, namely $\kappa=1$ on $[2,2.7]$,
+$1.02$ on $[2.7,2.9]$, $1.035$ on $[2.9,3.1]$, $1.05$ on $[3.1,\frac{13}4]$, such that for all
+$x_1\in[\frac12,1]$ and all $s\ge-b^2$,
+\[
+\Phi(b^2+s)\le\Phi(b^2)+\Phi'(b^2)\,s+\kappa\,c\,s^2 .
+\]
+\end{lemma}
+
+\begin{lemma}[Lemma C: two term inequality]\label{lem:C}
+With the same $\kappa$, for all $x_1\in[\frac12,1]$:
+$\mu_p-\Phi(b^2)\ge c\,(x_1^2+\kappa(1-x_1)^2)$.
+\end{lemma}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a) in Case II]
+Apply Lemma~B with $s=|R|^2-b^2$ and take expectations:
+$\E|S|^p\le\Phi(b^2)+\kappa c(b^4-\sum_{j\ge2}a_j^4)$. With Lemma~C,
+$\mu_p-\E|S|^p\ge cx_1^2+\kappa cb^4-\kappa cb^4+\kappa c\sum_{j\ge2}a_j^4\ge c\sum_ja_j^4$
+since $\kappa\ge1$ (Lean: \texttt{caseII\_combine}).
+\end{proof}
+
+\paragraph{Proof of Lemma B.} Normalise by $m-1>0$. Writing
+$R(s)=(\Phi(b^2+s)-\Phi(b^2)-\Phi'(b^2)s)/s^2=\int_0^1(1-\tau)\Phi''(b^2+\tau s)\dd\tau$, it suffices to
+bound $\Phi''$. Expanding ${}_2F_1(-m,-m;1;z)=\sum_k\binom mk^2z^k$ one finds, with $v=a^2/\sigma$,
+\[
+\frac{\Phi''(\sigma)}{m-1}=\begin{cases}\frac{m^2(m-1)}2a^{2m-4}\,{}_2F_1(2-m,2-m;3;\sigma/a^2),&\sigma<a^2,\\[2pt]
+\sigma^{m-2}\Bigl(m-m^2(2-m)v+\sum_{k\ge2}\gamma_kv^k\Bigr),&\sigma>a^2,\end{cases}
+\]
+$\gamma_k=m^2(m-1)\prod_{j=2}^{k-1}(j-m)^2\,(k-m)(k+1-m)/(k!)^2\ge0$. Both series have nonnegative
+coefficients, so they are monotone in the argument and their hulls over an interval are given by
+the endpoint values; the tails are bounded by the ratio estimates
+$\gamma_{k+1}/\gamma_k\le\frac{k-1}{k+1}$ and $t_{k+1}/t_k\le\frac{k+1}{k+3}$ (telescoping), or
+geometrically (guarded) when the argument is at most $\frac9{10}$. For $s\in[-b^2,10^4]$ the
+$\tau$ integral is bounded on a grid of $s$ cells and $\tau$ cells, refined adaptively; for
+$s\ge10^4$, $R(s)\le10^{-4}\int_{b^2}^{b^2+10^4}|\Phi''|+\frac12\sup_{\sigma\ge b^2+10^4}|\Phi''|$. A
+lower bound for $c/(m-1)=\min\{G,G+K_pD\}/(m-1)$ is obtained from
+$K_p/(m-1)=2^pp\,\Gm(1+\frac p2)/\Gm(2-\frac p2)$ and the enclosure of $D$. The certificate consists of
+$\nboxB$ boxes tiling $[\frac12,1]\times[2,\frac{13}4]$ in $(x_1,p)$. Every certified upper bound of
+$R/(\kappa c)$ is below $1$; since the refinement stops as soon as this happens, the recorded ratios are
+close to $1$ (largest $\Bworst$). A uniform finer grid shows that the lemma is genuinely tight to
+about $2\%$: the supremum of $R/(\kappa c)$ is about $0.982$, attained near $x_1=\frac12$, $s\approx1.28$,
+$p\approx2.68$.
+
+\paragraph{Proof of Lemma C.} Let $z=(1-x_1)/x_1\in[0,1]$, $L=\log x_1$ and
+$E_1(w)=(e^w-1)/w$. Since $\Phi(b^2)=x_1^m\,{}_2F_1(-m,-m;1;z)$ and
+$\binom mk^2=(m-1)^2h_k$ with $h_k=m^2\prod_{j=2}^{k-1}(j-m)^2/(k!)^2\ge0$, one obtains the expression,
+analytic in $m$ near $m=1$,
+\begin{multline*}
+D_2:=\frac{\mu_p-\Phi(b^2)}{m-1}=\frac{\Gm(1+m)-1}{m-1}-x_1LE_1((m-1)L)\\
+-(1-x_1)\bigl[(m+1)e^{(m-1)L}+LE_1((m-1)L)\bigr]-(m-1)x_1^m\sum_{k\ge2}h_kz^k .
+\end{multline*}
+It is evaluated in nested Taylor models (series in $x_1$ and in $m$, with Lagrange remainders from
+ball centred series and explicit tails for the $h_k$ sum). On $x_1\in[\frac35,1]$ we prove the
+stronger inequality $D_2\ge\frac{G}{m-1}(x_1^2+\kappa(1-x_1)^2)$ by second order Taylor models in
+$(x_1,m)$. On the strip $x_1\in[\frac12,\frac35]$ we use that $D_2$ is symmetric about $x_1=\frac12$
+(the two term sum is symmetric in $a,b$), so $D_2'(\frac12)=0$. A strip cell
+$[x_-,x_+]\times[p_-,p_+]$ is certified in one of two self contained ways, both on the whole interval
+$[\frac12,x_+]$: either $D_2''\ge4\,c/(m-1)$ there (convexity; used only where $\kappa=1$, and then
+$f(\frac12)=\frac{B-c}{2(m-1)}\ge0$, $f'(\frac12)=0$), or, where $B>G$ is certified, the Taylor step from
+$x_1=\frac12$ with $f(\frac12)=\frac{B-G}{2(m-1)}-\frac{(\kappa-1)G}{4(m-1)}>0$,
+$f'(\frac12)=\frac{(\kappa-1)G}{m-1}\ge0$ and a lower bound for $f''$ (Lean: \texttt{strip\_taylor}).
+The certificate has $\nboxC$ boxes tiling $[\frac12,1]\times[2,\frac{13}4]$; the smallest certified lower
+bound (of $f$ on Taylor cells, of $f''$ on convexity cells, normalised by $m-1$) is $\Cmin$. Lemmas B and C at $p=2$ are the limits of the normalised statements and are not
+needed for the theorem.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(a)]
+For $p=4$ it is the identity $\E|S|^4=2-\sum a_j^4$ and $B(4)=G(4)=1$. Let $2<p<4$. If
+$p\ge\frac{13}4$, every $x_j\in(0,1]$ is covered by Theorem~\ref{thm:lemmaA}(i),(iii) and
+Proposition~\ref{prop:caseI} applies. If $p<\frac{13}4$ and all $x_j\le\frac12$, use (i),(ii) and
+Proposition~\ref{prop:caseI}; otherwise Case II applies.
+\end{proof}
+
+\section{Sharpness}\label{sec:sharp}
+
+\begin{proposition}\label{prop:clt}
+For $2<p\le4$, $\lim_{n\to\infty}n\bigl(\mu_p-\E|n^{-1/2}\sum_{j=1}^n\xi_j|^p\bigr)=G(p)$.
+\end{proposition}
+
+\begin{proof}
+For $p=4$ the expression equals $1$ for every $n$. Let $2<p<4$. By \eqref{eq:deficit} the left side
+is $K_p\int_0^\infty n(e^{-t^2/4}-J_0(t/\sqrt n)^n)t^{-p-1}\dd t$. For $t<2\sqrt n$, \eqref{eq:logJ}
+gives $J_0(t/\sqrt n)^n=e^{-t^2/4-\mathcal E_n}$ with
+$0\le\mathcal E_n=\sum_{m\ge2}\sigma_mt^{2m}n^{1-m}/m\le\frac{36}{11}\cdot\frac{t^4}{64n}$, so the integrand
+converges pointwise to $W_G(t)t^{-p-1}$ and is dominated by $\frac{36}{11}W_G(t)t^{-p-1}$, which is
+integrable for $p<4$. On $[2\sqrt n,\frac{12}5\sqrt n]$ the integrand lies in $[0,ne^{-n}t^{-p-1}]$,
+and on $[\frac{12}5\sqrt n,\infty)$ its absolute value is at most $n(e^{-t^2/4}+\beta^n)t^{-p-1}$; both
+contributions tend to $0$. Dominated convergence and $K_p\int W_Gt^{-p-1}=G$ finish the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}(b)]
+The two term vector has $\sum a_j^4=\frac12$ and deficit $\frac12B(p)$, so $c^\ast_p\le B(p)$; the flat
+vectors have $\sum a_j^4=\frac1n$, so Proposition~\ref{prop:clt} gives $c^\ast_p\le G(p)$. Part (a)
+gives $c^\ast_p\ge\min\{B,G\}$.
+\end{proof}
+
+\section{Verification}\label{sec:verif}
+
+All computer assisted steps are reproducible from the public repository (MIT licence) with
+\texttt{./run\_all.sh}, in five independent layers.
+\begin{enumerate}
+\item[(a)] \texttt{verify/verify\_zero\_float.py}: exact \texttt{Fraction} arithmetic and Arb balls
+(python-flint 0.9.0, 96 bit working precision); it re-verifies every box of the three certificates
+from scratch, re-checks the tilings, Lemma~\ref{lem:bessel}, Lemma~\ref{lem:smallx},
+Proposition~\ref{prop:threshold} and the exact algebra (Rayleigh sums, Steinhaus fourth moment via
+fourth roots of unity, $B(4)=G(4)=1$). An AST audit confirms that the rigorous modules contain no
+floating point literal, no \texttt{float()} call and no import of \texttt{math}, \texttt{numpy} or
+\texttt{mpmath} (``AST (0, 0, 0)''); every geometric tail passes through a helper asserting $|y|<1$
+and using $r=\max(1,\cdot)|y|$.
+\item[(b)] \texttt{verify/hp\_check.py}: an independent implementation in 50 digit mpmath: $p^\ast$,
+the normalisation of $K_p$ and $G$, the Fourier formula against the closed form two term moments,
+Rayleigh sums against Bessel zeros, the closed forms of $\Phi''$ and of $D_2$, the small $x$ bound
+against direct quadrature, the central limit constant, comparison with \cite{JTT}, and random
+vectors ($\hpcount$ checks).
+\item[(c)] \texttt{pytest -W error}: unit tests with adversarial negative controls (a corrupted
+Rayleigh sum, the Rademacher fourth moment, a shifted $p^\ast$ bracket, an excessive $\kappa$, a
+halved majorant target, the failure of convexity near $x_1=\frac12$ at $p\approx2.68$, broken tilings).
+\item[(d)] Lean~4.36.0 without Mathlib or any import (\texttt{lean/YM282.lean}, \leancount\ theorems,
+compiled with \texttt{-DwarningAsError=true}, no \texttt{sorry}, \texttt{admit} or
+\texttt{native\_decide}; every theorem depends only on \texttt{propext} and \texttt{Quot.sound}):
+the logical skeleton (Case II combination, Lemma~A summation, strip Taylor step) and, by kernel
+evaluation, the exact content of the certificates (Newton identities, $\kappa$ schedule, threshold
+grid and signs, tilings of all three box families, positivity of all recorded margins).
+\item[(e)] this paper, compiled without warnings.
+\end{enumerate}
+
+\begin{remark}
+The analytic inputs that are \emph{not} machine checked are classical: Lemma~\ref{lem:fourier},
+the product formula for $J_0$, the hypergeometric expansions of $\Phi$, and the correctness of the Arb
+library. The interval computations certify inequalities of the explicit integrals and series
+written above.
+\end{remark}
+
+\begin{remark}
+For $d\ge3$ and for $p>4$ the analogous sharp constants remain open; for $p>4$ the Fourier
+representation acquires further correction terms and the CLT constant changes form. The phase
+transition between a two term extremiser and the central limit regime is reminiscent of the real
+(Rademacher) case, but the kernel $J_0$ and the threshold are different.
+\end{remark}
+
+\begin{thebibliography}{9}
+\bibitem{Haagerup} U.~Haagerup, The best constants in the Khintchine inequality, \emph{Studia Math.}
+70 (1981), 231-283.
+\bibitem{JTT} J.~Jakimiuk, C.~Tang, T.~Tkocz, Khinchin inequalities for uniforms on spheres with a
+deficit, \emph{Math.\ Z.}, to appear; arXiv:2506.22040.
+\bibitem{KK} H.~K\"onig, S.~Kwapie\'n, Best Khintchine type inequalities for sums of independent,
+rotationally invariant random vectors, \emph{Positivity} 5 (2001), 115-152.
+\bibitem{Watson} G.~N.~Watson, \emph{A Treatise on the Theory of Bessel Functions}, 2nd ed.,
+Cambridge University Press, 1944.
+\end{thebibliography}
+
+\end{document}
